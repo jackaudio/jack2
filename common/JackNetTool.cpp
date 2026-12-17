@@ -360,7 +360,12 @@ namespace Jack
         if (active_ports == 0) {
             fSubPeriodSize = fPeriodSize;
         } else {
-            jack_nframes_t period = int(powf(2.f, int(log(float(fPacketSize) / (active_ports * sizeof(sample_t))) / log(2.))));
+            // Each active port takes a port number (an int) followed by the samples of the sub period
+            jack_nframes_t max_frames = (fPacketSize / active_ports - sizeof(int)) / sizeof(sample_t);
+            jack_nframes_t period = 1;
+            while (period * 2 <= max_frames) {
+                period *= 2;
+            }
             fSubPeriodSize = (period > fPeriodSize) ? fPeriodSize : period;
         }
 
