@@ -9,12 +9,16 @@ jobs:
     steps:
       - name: Format message
         id: message
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_COMMIT_MSG: ${{ github.event.commits[0].message }}
+          GITHUB_COMMIT_URL: ${{ github.event.commits[0].url }}
         run: |
-          message="${{ github.actor }} pushed $(echo '${{ github.event.commits[0].message }}' | head -n 1) ${{ github.event.commits[0].url }}"
-          echo ::set-output name=message::"${message}"
+          message="${GITHUB_ACTOR} pushed ${GITHUB_COMMIT_MSG%%$'\n'*} ${GITHUB_COMMIT_URL}"
+          echo "GITHUB_MESSAGE=${message}" >> $GITHUB_ENV
       - name: IRC notification
         uses: Gottox/irc-message-action@v2
         with:
           channel: '#jack'
           nickname: jackaudio-bot
-          message: ${{ steps.message.outputs.message }}
+          message: ${{ env.GITHUB_MESSAGE }}
